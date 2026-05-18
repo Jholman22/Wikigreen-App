@@ -1,230 +1,23 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'dart:math';
+
+// ← CAMBIO: importar modelo y repositorio en lugar de datos estáticos
+import 'models/plant_model.dart';
+import 'repositories/plant_repository.dart';
 
 void main() {
   runApp(const WikiGreenApp());
 }
 
 // ══════════════════════════════════════════════
-//  DATA MODEL
+//  REPOSITORIO GLOBAL (una sola instancia)
+// ← CAMBIO: reemplaza la lista allPlants
 // ══════════════════════════════════════════════
 
-class Plant {
-  final String id;
-  final String name;
-  final String scientificName;
-  final String region;
-  final String category;
-  final String description;
-  final List<String> uses;
-  final List<String> properties;
-  final String imageEmoji;
-  final Color accentColor;
-  final String preparation;
-  final String caution;
-
-  const Plant({
-    required this.id,
-    required this.name,
-    required this.scientificName,
-    required this.region,
-    required this.category,
-    required this.description,
-    required this.uses,
-    required this.properties,
-    required this.imageEmoji,
-    required this.accentColor,
-    required this.preparation,
-    required this.caution,
-  });
-}
-
-final List<Plant> allPlants = [
-  Plant(
-    id: '1',
-    name: 'Sábila',
-    scientificName: 'Aloe vera',
-    region: 'América Latina',
-    category: 'Cicatrizante',
-    description:
-        'Planta suculenta de amplio uso medicinal. Su gel cristalino contiene más de 75 compuestos activos, incluyendo vitaminas, minerales, enzimas y aminoácidos que promueven la regeneración celular.',
-    uses: ['Quemaduras', 'Cicatrización', 'Hidratación piel', 'Digestión'],
-    properties: ['Antiinflamatoria', 'Antibacteriana', 'Regeneradora', 'Hidratante'],
-    imageEmoji: '🌵',
-    accentColor: Color(0xFF4CAF50),
-    preparation: 'Cortar una hoja, extraer el gel y aplicar directamente sobre la zona afectada.',
-    caution: 'No ingerir en grandes cantidades. Evitar en embarazo.',
-  ),
-  Plant(
-    id: '2',
-    name: 'Manzanilla',
-    scientificName: 'Matricaria chamomilla',
-    region: 'Andina y Tropical',
-    category: 'Digestiva',
-    description:
-        'Hierba aromática de flores blancas y amarillas, ampliamente usada en medicina tradicional latinoamericana. Posee azulenos y flavonoides que le confieren propiedades calmantes.',
-    uses: ['Cólicos', 'Insomnio', 'Gastritis', 'Ansiedad'],
-    properties: ['Antiespasmódica', 'Sedante', 'Antiinflamatoria', 'Carminativa'],
-    imageEmoji: '🌼',
-    accentColor: Color(0xFFFFC107),
-    preparation: 'Infusión: 1 cucharada de flores secas en 1 taza de agua hervida. Reposar 10 min.',
-    caution: 'Puede causar alergia en personas sensibles a las asteráceas.',
-  ),
-  Plant(
-    id: '3',
-    name: 'Uña de Gato',
-    scientificName: 'Uncaria tomentosa',
-    region: 'Amazonía Peruana',
-    category: 'Inmunológica',
-    description:
-        'Liana trepadora de la selva amazónica peruana y colombiana. Sus espinas curvas parecen garras de felino. Conocida por los pueblos indígenas como "planta sagrada" por sus poderes curativos.',
-    uses: ['Sistema inmune', 'Artritis', 'Inflamación', 'Virus'],
-    properties: ['Inmunoestimulante', 'Antiinflamatoria', 'Antiviral', 'Antioxidante'],
-    imageEmoji: '🌿',
-    accentColor: Color(0xFF8BC34A),
-    preparation: 'Decocción: hervir 5g de corteza en 1L de agua por 15 min. Tomar 2-3 tazas/día.',
-    caution: 'No usar en trasplantados ni con medicamentos inmunosupresores.',
-  ),
-  Plant(
-    id: '4',
-    name: 'Jengibre',
-    scientificName: 'Zingiber officinale',
-    region: 'Tropical Americana',
-    category: 'Digestiva',
-    description:
-        'Rizoma aromático de sabor picante y cálido. El gingerol, su compuesto activo principal, actúa sobre el sistema digestivo y circulatorio. Base de la medicina tradicional en toda América Latina.',
-    uses: ['Náuseas', 'Circulación', 'Gripe', 'Dolor muscular'],
-    properties: ['Antiemético', 'Vasodilatador', 'Antinauseoso', 'Termogénico'],
-    imageEmoji: '🫚',
-    accentColor: Color(0xFFFF9800),
-    preparation: 'Té: hervir rodajas de jengibre fresco 10 min. Agregar miel y limón al gusto.',
-    caution: 'Precaución con anticoagulantes. Evitar en úlcera gástrica activa.',
-  ),
-  Plant(
-    id: '5',
-    name: 'Hierba Luisa',
-    scientificName: 'Aloysia citrodora',
-    region: 'Andina',
-    category: 'Nervina',
-    description:
-        'Arbusto de hojas alargadas con intenso aroma a limón. Muy popular en los Andes colombianos y peruanos. Su aceite esencial contiene citral, responsable del efecto calmante del sistema nervioso.',
-    uses: ['Estrés', 'Digestión', 'Insomnio', 'Fiebre'],
-    properties: ['Ansiolítica', 'Espasmolítica', 'Febrífuga', 'Digestiva'],
-    imageEmoji: '🌾',
-    accentColor: Color(0xFF9CCC65),
-    preparation: 'Infusión de hojas frescas o secas. 3-4 hojas por taza. Reposar 5 minutos.',
-    caution: 'Uso prolongado puede irritar la mucosa gástrica.',
-  ),
-  Plant(
-    id: '6',
-    name: 'Coca',
-    scientificName: 'Erythroxylum coca',
-    region: 'Andina Colombiana',
-    category: 'Tradicional',
-    description:
-        'Planta sagrada de los pueblos andinos con uso milenario. En su forma tradicional (hoja) es un adaptógeno natural usado para el mal de altura, el hambre y el cansancio en comunidades indígenas.',
-    uses: ['Mal de altura', 'Energía', 'Ritual ancestral', 'Anestésico local'],
-    properties: ['Adaptógena', 'Anestésica', 'Estimulante', 'Nutritiva'],
-    imageEmoji: '🍃',
-    accentColor: Color(0xFF66BB6A),
-    preparation: 'Mambeo o masticado tradicional con cal. Infusión de hojas (mate de coca).',
-    caution: 'Uso regulado por ley. Solo en contexto cultural y medicinal tradicional.',
-  ),
-  Plant(
-    id: '7',
-    name: 'Árnica',
-    scientificName: 'Arnica montana',
-    region: 'Zonas Templadas',
-    category: 'Traumatológica',
-    description:
-        'Planta de flores doradas con potentes principios activos (helenalina) que reducen moretones, inflamación y dolor muscular. Ampliamente usada en medicina popular latinoamericana.',
-    uses: ['Golpes', 'Moretones', 'Dolor muscular', 'Esguinces'],
-    properties: ['Anticontusión', 'Antiinflamatoria', 'Analgésica', 'Revulsiva'],
-    imageEmoji: '🌻',
-    accentColor: Color(0xFFFFD54F),
-    preparation: 'Uso externo: tintura al 20% en alcohol, compresas con infusión concentrada.',
-    caution: 'Solo uso externo. Tóxica si se ingiere. No aplicar en piel abierta.',
-  ),
-  Plant(
-    id: '8',
-    name: 'Valeriana',
-    scientificName: 'Valeriana officinalis',
-    region: 'Zonas Frías Andinas',
-    category: 'Nervina',
-    description:
-        'Planta de raíz con olor característico y flores rosadas. Sus ácidos valerénicos actúan sobre receptores GABA del cerebro, produciendo efecto sedante y ansiolítico sin generar dependencia.',
-    uses: ['Insomnio', 'Ansiedad', 'Nerviosismo', 'Palpitaciones'],
-    properties: ['Sedante', 'Ansiolítica', 'Hipnótica suave', 'Relajante muscular'],
-    imageEmoji: '💜',
-    accentColor: Color(0xFFBA68C8),
-    preparation: 'Infusión de raíz seca: 1 cucharadita en agua. Tomar 30 min antes de dormir.',
-    caution: 'No conducir tras su uso. Evitar con alcohol y benzodiacepinas.',
-  ),
-  Plant(
-    id: '9',
-    name: 'Paico',
-    scientificName: 'Dysphania ambrosioides',
-    region: 'América Tropical',
-    category: 'Antiparasitaria',
-    description:
-        'Hierba aromática de uso medicinal precolombino. Conocida en toda América Latina como planta vermífuga. El ascaridol, su compuesto principal, es efectivo contra parásitos intestinales.',
-    uses: ['Parásitos intestinales', 'Digestión', 'Gases', 'Menstruación'],
-    properties: ['Vermífuga', 'Carminativa', 'Emenagoga', 'Antiséptica'],
-    imageEmoji: '🌱',
-    accentColor: Color(0xFF26A69A),
-    preparation: 'Infusión de hojas frescas. Decocción de planta entera para antiparasitario.',
-    caution: 'Tóxica en dosis altas. Prohibida en embarazo. No dar a niños menores de 5 años.',
-  ),
-  Plant(
-    id: '10',
-    name: 'Chanca Piedra',
-    scientificName: 'Phyllanthus niruri',
-    region: 'Amazonía',
-    category: 'Renal',
-    description:
-        'Hierba amazónica conocida como "rompe piedras". Usada ancestralmente para disolver cálculos renales y biliares. Estudios científicos avalan su efecto sobre la litogénesis y función hepática.',
-    uses: ['Cálculos renales', 'Hígado', 'Infección urinaria', 'Hepatitis'],
-    properties: ['Litotripsica', 'Hepatoprotectora', 'Diurética', 'Antiinflamatoria'],
-    imageEmoji: '🪨',
-    accentColor: Color(0xFF78909C),
-    preparation: 'Decocción: hervir 20g de planta en 1L de agua. Tomar 3 tazas al día por 30 días.',
-    caution: 'No usar en insuficiencia renal severa. Consultar médico si hay cólico agudo.',
-  ),
-  Plant(
-    id: '11',
-    name: 'Toronjil',
-    scientificName: 'Melissa officinalis',
-    region: 'Andina y Templada',
-    category: 'Cardíaca',
-    description:
-        'Hierba de aroma cítrico-meloso. Su nombre viene del griego "melissa" (abeja) por atraer abejas. Los flavonoides y aceites esenciales regulan el ritmo cardíaco y calman el sistema nervioso.',
-    uses: ['Arritmias leves', 'Ansiedad', 'Insomnio', 'Herpes labial'],
-    properties: ['Cardiorreguladora', 'Ansiolítica', 'Antiviral', 'Sedante'],
-    imageEmoji: '🫶',
-    accentColor: Color(0xFF80CBC4),
-    preparation: 'Infusión de hojas frescas o secas. 2 cucharadas en agua caliente, 10 min.',
-    caution: 'Puede interferir con medicación tiroidea. Consultar con especialista.',
-  ),
-  Plant(
-    id: '12',
-    name: 'Senna',
-    scientificName: 'Senna alexandrina',
-    region: 'Tropical',
-    category: 'Digestiva',
-    description:
-        'Arbusto de flores amarillas brillantes. Las antraquinonas de sus hojas y vainas estimulan el peristaltismo intestinal. Usada en medicina popular de toda América como purgante natural.',
-    uses: ['Estreñimiento', 'Limpieza intestinal', 'Parásitos', 'Digestión lenta'],
-    properties: ['Laxante', 'Purgante', 'Vermífuga', 'Colagoga'],
-    imageEmoji: '🌿',
-    accentColor: Color(0xFFAED581),
-    preparation: 'Infusión de hojas secas. No más de 1-2 tazas por día por máximo 7 días.',
-    caution: 'Uso prolongado causa dependencia intestinal. Contraindicada en embarazo y colitis.',
-  ),
-];
+final PlantRepository plantRepo = PlantRepository();
 
 // ══════════════════════════════════════════════
-//  THEME
+//  THEME (sin cambios)
 // ══════════════════════════════════════════════
 
 class WGTheme {
@@ -264,7 +57,7 @@ class WGTheme {
 }
 
 // ══════════════════════════════════════════════
-//  MAIN APP
+//  MAIN APP (sin cambios)
 // ══════════════════════════════════════════════
 
 class WikiGreenApp extends StatelessWidget {
@@ -283,6 +76,7 @@ class WikiGreenApp extends StatelessWidget {
 
 // ══════════════════════════════════════════════
 //  SPLASH SCREEN
+// ← CAMBIO: inicializa la DB durante el splash
 // ══════════════════════════════════════════════
 
 class SplashScreen extends StatefulWidget {
@@ -348,6 +142,11 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(milliseconds: 600));
     _textController.forward();
     _progressController.forward();
+
+    // ← CAMBIO: inicializar la base de datos durante el splash
+    // Esto crea el archivo .db y siembra los datos la primera vez
+    await plantRepo.getAll();
+
     await Future.delayed(const Duration(milliseconds: 3500));
     if (mounted) {
       Navigator.of(context).pushReplacement(
@@ -378,22 +177,16 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: RadialGradient(
             center: Alignment.center,
             radius: 1.5,
-            colors: [
-              Color(0xFF1B4332),
-              Color(0xFF0D1F17),
-            ],
+            colors: [Color(0xFF1B4332), Color(0xFF0D1F17)],
           ),
         ),
         child: Stack(
           children: [
-            // Decorative leaves background
             ...List.generate(8, (i) => _buildLeaf(i)),
-            // Main content
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo circle
                   AnimatedBuilder(
                     animation: _logoController,
                     builder: (_, __) => Opacity(
@@ -440,7 +233,6 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 32),
-                  // Brand text
                   AnimatedBuilder(
                     animation: _textController,
                     builder: (_, __) => FadeTransition(
@@ -449,42 +241,32 @@ class _SplashScreenState extends State<SplashScreen>
                         position: _textSlide,
                         child: Column(
                           children: [
-                            Text(
-                              'WIKI',
-                              style: TextStyle(
-                                color: WGTheme.textPrimary,
-                                fontSize: 42,
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: 12,
-                                height: 1.0,
-                              ),
-                            ),
-                            Text(
-                              'GREEN',
-                              style: TextStyle(
-                                color: WGTheme.accent,
-                                fontSize: 42,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 12,
-                                height: 1.0,
-                              ),
-                            ),
+                            Text('WIKI',
+                                style: TextStyle(
+                                    color: WGTheme.textPrimary,
+                                    fontSize: 42,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: 12,
+                                    height: 1.0)),
+                            Text('GREEN',
+                                style: TextStyle(
+                                    color: WGTheme.accent,
+                                    fontSize: 42,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 12,
+                                    height: 1.0)),
                             const SizedBox(height: 12),
-                            Text(
-                              'Enciclopedia de Plantas Medicinales',
-                              style: TextStyle(
-                                color: WGTheme.textMuted,
-                                fontSize: 13,
-                                letterSpacing: 2,
-                              ),
-                            ),
+                            Text('Enciclopedia de Plantas Medicinales',
+                                style: TextStyle(
+                                    color: WGTheme.textMuted,
+                                    fontSize: 13,
+                                    letterSpacing: 2)),
                           ],
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 64),
-                  // Progress bar
                   AnimatedBuilder(
                     animation: _progressController,
                     builder: (_, __) => Padding(
@@ -495,8 +277,7 @@ class _SplashScreenState extends State<SplashScreen>
                             borderRadius: BorderRadius.circular(4),
                             child: LinearProgressIndicator(
                               value: _progressValue.value,
-                              backgroundColor:
-                                  WGTheme.surfaceLight,
+                              backgroundColor: WGTheme.surfaceLight,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                   WGTheme.accent),
                               minHeight: 3,
@@ -506,10 +287,9 @@ class _SplashScreenState extends State<SplashScreen>
                           Text(
                             _getLoadingText(_progressValue.value),
                             style: TextStyle(
-                              color: WGTheme.textMuted,
-                              fontSize: 11,
-                              letterSpacing: 1.5,
-                            ),
+                                color: WGTheme.textMuted,
+                                fontSize: 11,
+                                letterSpacing: 1.5),
                           ),
                         ],
                       ),
@@ -544,15 +324,14 @@ class _SplashScreenState extends State<SplashScreen>
       top: MediaQuery.of(context).size.height * positions[index][1],
       child: Opacity(
         opacity: opacities[index],
-        child: Text(emojis[index],
-            style: TextStyle(fontSize: sizes[index])),
+        child: Text(emojis[index], style: TextStyle(fontSize: sizes[index])),
       ),
     );
   }
 }
 
 // ══════════════════════════════════════════════
-//  HOME SCREEN (Dashboard + Navigation)
+//  HOME SCREEN (sin cambios)
 // ══════════════════════════════════════════════
 
 class HomeScreen extends StatefulWidget {
@@ -562,8 +341,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with TickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   int _currentIndex = 0;
   late AnimationController _navController;
 
@@ -579,9 +357,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     _navController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
+        duration: const Duration(milliseconds: 300), vsync: this);
   }
 
   @override
@@ -595,9 +371,8 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       backgroundColor: WGTheme.background,
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: _screens[_currentIndex],
-      ),
+          duration: const Duration(milliseconds: 300),
+          child: _screens[_currentIndex]),
       bottomNavigationBar: _buildBottomNav(),
     );
   }
@@ -614,15 +389,13 @@ class _HomeScreenState extends State<HomeScreen>
     return Container(
       decoration: BoxDecoration(
         color: WGTheme.surface,
-        border: Border(
-          top: BorderSide(color: WGTheme.accent.withOpacity(0.2), width: 1),
-        ),
+        border:
+            Border(top: BorderSide(color: WGTheme.accent.withOpacity(0.2))),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
+              color: Colors.black.withOpacity(0.4),
+              blurRadius: 20,
+              offset: const Offset(0, -5))
         ],
       ),
       child: SafeArea(
@@ -636,8 +409,8 @@ class _HomeScreenState extends State<HomeScreen>
                 onTap: () => setState(() => _currentIndex = i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? WGTheme.accent.withOpacity(0.15)
@@ -645,34 +418,27 @@ class _HomeScreenState extends State<HomeScreen>
                     borderRadius: BorderRadius.circular(12),
                     border: isSelected
                         ? Border.all(
-                            color: WGTheme.accent.withOpacity(0.3),
-                            width: 1)
+                            color: WGTheme.accent.withOpacity(0.3), width: 1)
                         : null,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        items[i]['icon'] as IconData,
-                        color: isSelected
-                            ? WGTheme.accent
-                            : WGTheme.textMuted,
-                        size: 22,
-                      ),
+                      Icon(items[i]['icon'] as IconData,
+                          color:
+                              isSelected ? WGTheme.accent : WGTheme.textMuted,
+                          size: 22),
                       const SizedBox(height: 4),
-                      Text(
-                        items[i]['label'] as String,
-                        style: TextStyle(
-                          color: isSelected
-                              ? WGTheme.accent
-                              : WGTheme.textMuted,
-                          fontSize: 10,
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
+                      Text(items[i]['label'] as String,
+                          style: TextStyle(
+                              color: isSelected
+                                  ? WGTheme.accent
+                                  : WGTheme.textMuted,
+                              fontSize: 10,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              letterSpacing: 0.5)),
                     ],
                   ),
                 ),
@@ -687,226 +453,242 @@ class _HomeScreenState extends State<HomeScreen>
 
 // ══════════════════════════════════════════════
 //  DASHBOARD SCREEN
+// ← CAMBIO: usa FutureBuilder + plantRepo
 // ══════════════════════════════════════════════
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final categories = allPlants.map((p) => p.category).toSet().toList();
-    final featured = allPlants.take(3).toList();
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
 
-    return CustomScrollView(
-      slivers: [
-        // App Bar
-        SliverAppBar(
-          expandedHeight: 200,
-          floating: false,
-          pinned: true,
-          backgroundColor: WGTheme.surface,
-          flexibleSpace: FlexibleSpaceBar(
-            background: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF1B4332),
-                    Color(0xFF2D6A4F),
-                  ],
-                ),
-              ),
-              child: Stack(
-                children: [
-                  // Decorative elements
-                  Positioned(
-                    right: -20,
-                    top: -20,
-                    child: Opacity(
-                      opacity: 0.1,
-                      child: Text('🌿',
-                          style: TextStyle(fontSize: 160)),
+class _DashboardScreenState extends State<DashboardScreen> {
+  // ← CAMBIO: futures que reemplazan acceso directo a allPlants
+  late Future<List<Plant>> _allPlantsFuture;
+  late Future<List<String>> _categoriesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    // ← CAMBIO: cargar datos desde la base de datos
+    _allPlantsFuture = plantRepo.getAll();
+    _categoriesFuture = plantRepo.getCategories();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // ← CAMBIO: FutureBuilder envuelve todo el contenido
+    return FutureBuilder<List<Plant>>(
+      future: _allPlantsFuture,
+      builder: (context, snapshot) {
+        // Mientras carga
+        if (!snapshot.hasData) {
+          return const Center(
+            child: CircularProgressIndicator(color: WGTheme.accent),
+          );
+        }
+
+        final plants = snapshot.data!;
+        final featured = plants.take(3).toList();
+
+        return FutureBuilder<List<String>>(
+          future: _categoriesFuture,
+          builder: (context, catSnapshot) {
+            final categories = catSnapshot.data ?? [];
+
+            return CustomScrollView(
+              slivers: [
+                // App Bar (sin cambios)
+                SliverAppBar(
+                  expandedHeight: 200,
+                  floating: false,
+                  pinned: true,
+                  backgroundColor: WGTheme.surface,
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF1B4332), Color(0xFF2D6A4F)],
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: -20,
+                            top: -20,
+                            child: Opacity(
+                                opacity: 0.1,
+                                child: Text('🌿',
+                                    style: TextStyle(fontSize: 160))),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.fromLTRB(20, 60, 20, 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: WGTheme.accent.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                        color: WGTheme.accentLight
+                                            .withOpacity(0.4)),
+                                  ),
+                                  child: Text('🌿 WG',
+                                      style: TextStyle(
+                                          color: WGTheme.accentLight,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          letterSpacing: 2)),
+                                ),
+                                const SizedBox(height: 8),
+                                Text('Bienvenido a',
+                                    style: TextStyle(
+                                        color: WGTheme.textSecondary,
+                                        fontSize: 14,
+                                        letterSpacing: 1)),
+                                Text('WikiGreen',
+                                    style: TextStyle(
+                                        color: WGTheme.textPrimary,
+                                        fontSize: 32,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 1,
+                                        height: 1.1)),
+                                Text('Tu guía de plantas medicinales',
+                                    style: TextStyle(
+                                        color: WGTheme.textMuted,
+                                        fontSize: 13)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
+                ),
+
+                // ← CAMBIO: stats usan plants.length desde DB
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: WGTheme.accent.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                    color: WGTheme.accentLight.withOpacity(0.4)),
-                              ),
-                              child: Text(
-                                '🌿 WG',
-                                style: TextStyle(
-                                  color: WGTheme.accentLight,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Bienvenido a',
-                          style: TextStyle(
-                            color: WGTheme.textSecondary,
-                            fontSize: 14,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        Text(
-                          'WikiGreen',
-                          style: TextStyle(
-                            color: WGTheme.textPrimary,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                            height: 1.1,
-                          ),
-                        ),
-                        Text(
-                          'Tu guía de plantas medicinales',
-                          style: TextStyle(
-                            color: WGTheme.textMuted,
-                            fontSize: 13,
-                          ),
-                        ),
+                        _StatCard(
+                            icon: '🌿',
+                            value: '${plants.length}',
+                            label: 'Plantas'),
+                        const SizedBox(width: 12),
+                        _StatCard(
+                            icon: '📍',
+                            value:
+                                '${plants.map((p) => p.region).toSet().length}',
+                            label: 'Regiones'),
+                        const SizedBox(width: 12),
+                        _StatCard(
+                            icon: '💊',
+                            value: '${categories.length}',
+                            label: 'Categorías'),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ),
+                ),
 
-        // Stats Row
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                _StatCard(
-                    icon: '🌿',
-                    value: '${allPlants.length}',
-                    label: 'Plantas'),
-                const SizedBox(width: 12),
-                _StatCard(
-                    icon: '📍',
-                    value: '${allPlants.map((p) => p.region).toSet().length}',
-                    label: 'Regiones'),
-                const SizedBox(width: 12),
-                _StatCard(
-                    icon: '💊',
-                    value: '${categories.length}',
-                    label: 'Categorías'),
-              ],
-            ),
-          ),
-        ),
-
-        // Featured Plants
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Plantas Destacadas',
-                  style: TextStyle(
-                    color: WGTheme.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                // Plantas destacadas
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Plantas Destacadas',
+                            style: TextStyle(
+                                color: WGTheme.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold)),
+                        Text('Ver todas →',
+                            style: TextStyle(
+                                color: WGTheme.accent, fontSize: 13)),
+                      ],
+                    ),
                   ),
                 ),
-                Text(
-                  'Ver todas →',
-                  style: TextStyle(
-                    color: WGTheme.accent,
-                    fontSize: 13,
+
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 220,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      itemCount: featured.length,
+                      itemBuilder: (ctx, i) => Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: _FeaturedPlantCard(plant: featured[i]),
+                      ),
+                    ),
+                  ),
+                ),
+
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                    child: Text('Explorar por Categoría',
+                        style: TextStyle(
+                            color: WGTheme.textPrimary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ),
+
+                // ← CAMBIO: categories vienen de DB
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 1.6,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (ctx, i) {
+                        if (i >= categories.length) return null;
+                        final cat = categories[i];
+                        final count =
+                            plants.where((p) => p.category == cat).length;
+                        final plant =
+                            plants.firstWhere((p) => p.category == cat);
+                        return _CategoryCard(
+                          category: cat,
+                          count: count,
+                          emoji: plant.imageEmoji,
+                          // ← CAMBIO: Color.fromValue reconstruye el color desde int
+                          color: Color(plant.accentColorValue),
+                        );
+                      },
+                      childCount: categories.length,
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 220,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              itemCount: featured.length,
-              itemBuilder: (ctx, i) => Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: _FeaturedPlantCard(plant: featured[i]),
-              ),
-            ),
-          ),
-        ),
-
-        // Categories
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: Text(
-              'Explorar por Categoría',
-              style: TextStyle(
-                color: WGTheme.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.6,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (ctx, i) {
-                final cat = categories[i];
-                final count = allPlants
-                    .where((p) => p.category == cat)
-                    .length;
-                final plant =
-                    allPlants.firstWhere((p) => p.category == cat);
-                return _CategoryCard(
-                  category: cat,
-                  count: count,
-                  emoji: plant.imageEmoji,
-                  color: plant.accentColor,
-                );
-              },
-              childCount: categories.length,
-            ),
-          ),
-        ),
-      ],
+            );
+          },
+        );
+      },
     );
   }
 }
+
+// ──────────────────────────────────────────────
+//  Widgets del Dashboard (cambio menor en color)
+// ──────────────────────────────────────────────
 
 class _StatCard extends StatelessWidget {
   final String icon;
@@ -923,28 +705,19 @@ class _StatCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: WGTheme.surfaceLight,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: WGTheme.accent.withOpacity(0.2), width: 1),
+          border: Border.all(color: WGTheme.accent.withOpacity(0.2), width: 1),
         ),
         child: Column(
           children: [
             Text(icon, style: const TextStyle(fontSize: 24)),
             const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                color: WGTheme.accent,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                color: WGTheme.textMuted,
-                fontSize: 11,
-              ),
-            ),
+            Text(value,
+                style: TextStyle(
+                    color: WGTheme.accent,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900)),
+            Text(label,
+                style: TextStyle(color: WGTheme.textMuted, fontSize: 11)),
           ],
         ),
       ),
@@ -958,23 +731,22 @@ class _FeaturedPlantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ← CAMBIO: reconstruir Color desde int guardado en DB
+    final color = Color(plant.accentColorValue);
+
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => PlantDetailScreen(plant: plant)),
-      ),
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => PlantDetailScreen(plant: plant))),
       child: Container(
         width: 160,
         decoration: BoxDecoration(
           color: WGTheme.surfaceLight,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: plant.accentColor.withOpacity(0.3), width: 1.5),
+          border: Border.all(color: color.withOpacity(0.3), width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image area
             Container(
               height: 110,
               decoration: BoxDecoration(
@@ -984,37 +756,28 @@ class _FeaturedPlantCard extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    plant.accentColor.withOpacity(0.3),
-                    plant.accentColor.withOpacity(0.1),
+                    color.withOpacity(0.3),
+                    color.withOpacity(0.1),
                   ],
                 ),
               ),
               child: Center(
-                child: Text(plant.imageEmoji,
-                    style: const TextStyle(fontSize: 56)),
-              ),
+                  child:
+                      Text(plant.imageEmoji, style: TextStyle(fontSize: 56))),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    plant.name,
-                    style: TextStyle(
-                      color: WGTheme.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text(plant.name,
+                      style: TextStyle(
+                          color: WGTheme.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
-                  Text(
-                    plant.category,
-                    style: TextStyle(
-                      color: plant.accentColor,
-                      fontSize: 11,
-                    ),
-                  ),
+                  Text(plant.category,
+                      style: TextStyle(color: color, fontSize: 11)),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -1022,12 +785,10 @@ class _FeaturedPlantCard extends StatelessWidget {
                           size: 10, color: WGTheme.textMuted),
                       const SizedBox(width: 2),
                       Expanded(
-                        child: Text(
-                          plant.region,
-                          style: TextStyle(
-                              color: WGTheme.textMuted, fontSize: 10),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(plant.region,
+                            style: TextStyle(
+                                color: WGTheme.textMuted, fontSize: 10),
+                            overflow: TextOverflow.ellipsis),
                       ),
                     ],
                   ),
@@ -1080,19 +841,14 @@ class _CategoryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    category,
-                    style: TextStyle(
-                      color: WGTheme.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    '$count planta${count != 1 ? 's' : ''}',
-                    style: TextStyle(color: color, fontSize: 11),
-                  ),
+                  Text(category,
+                      style: TextStyle(
+                          color: WGTheme.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis),
+                  Text('$count planta${count != 1 ? 's' : ''}',
+                      style: TextStyle(color: color, fontSize: 11)),
                 ],
               ),
             ),
@@ -1104,7 +860,8 @@ class _CategoryCard extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════
-//  PLANTS LIST SCREEN
+//  PLANTS SCREEN
+// ← CAMBIO: usa FutureBuilder + plantRepo
 // ══════════════════════════════════════════════
 
 class PlantsScreen extends StatefulWidget {
@@ -1116,198 +873,123 @@ class PlantsScreen extends StatefulWidget {
 
 class _PlantsScreenState extends State<PlantsScreen> {
   String _selectedCategory = 'Todas';
+  // ← CAMBIO: futures desde DB
+  late Future<List<String>> _categoriesFuture;
+  late Future<List<Plant>> _plantsFuture;
 
-  List<String> get _categories =>
-      ['Todas', ...allPlants.map((p) => p.category).toSet().toList()];
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = plantRepo.getCategories();
+    _plantsFuture = plantRepo.getAll();
+  }
 
-  List<Plant> get _filtered => _selectedCategory == 'Todas'
-      ? allPlants
-      : allPlants.where((p) => p.category == _selectedCategory).toList();
+  // ← CAMBIO: recarga plantas filtradas desde DB al cambiar categoría
+  void _selectCategory(String cat) {
+    setState(() {
+      _selectedCategory = cat;
+      _plantsFuture = cat == 'Todas'
+          ? plantRepo.getAll()
+          : plantRepo.byCategory(cat);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          backgroundColor: WGTheme.surface,
-          pinned: true,
-          title: const Text('Directorio de Plantas'),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
-            child: Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _categories.length,
-                itemBuilder: (_, i) {
-                  final cat = _categories[i];
-                  final isSelected = cat == _selectedCategory;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () =>
-                          setState(() => _selectedCategory = cat),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? WGTheme.accent
-                              : WGTheme.surfaceLight,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isSelected
-                                ? WGTheme.accent
-                                : WGTheme.accent.withOpacity(0.2),
+    return FutureBuilder<List<String>>(
+      future: _categoriesFuture,
+      builder: (context, catSnap) {
+        final categories = ['Todas', ...?catSnap.data];
+
+        return CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              backgroundColor: WGTheme.surface,
+              pinned: true,
+              title: const Text('Directorio de Plantas'),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(60),
+                child: Container(
+                  height: 52,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: categories.length,
+                    itemBuilder: (_, i) {
+                      final cat = categories[i];
+                      final isSelected = cat == _selectedCategory;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: GestureDetector(
+                          // ← CAMBIO: llama _selectCategory que consulta DB
+                          onTap: () => _selectCategory(cat),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? WGTheme.accent
+                                  : WGTheme.surfaceLight,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                  color: isSelected
+                                      ? WGTheme.accent
+                                      : WGTheme.accent.withOpacity(0.2)),
+                            ),
+                            child: Text(cat,
+                                style: TextStyle(
+                                    color: isSelected
+                                        ? WGTheme.background
+                                        : WGTheme.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal)),
                           ),
                         ),
-                        child: Text(
-                          cat,
-                          style: TextStyle(
-                            color: isSelected
-                                ? WGTheme.background
-                                : WGTheme.textSecondary,
-                            fontSize: 12,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (ctx, i) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _PlantListTile(plant: _filtered[i]),
-              ),
-              childCount: _filtered.length,
-            ),
-          ),
-        ),
-      ],
+
+            // ← CAMBIO: SliverFutureBuilder con los resultados de DB
+            FutureBuilderSliver(future: _plantsFuture),
+          ],
+        );
+      },
     );
   }
 }
 
-class _PlantListTile extends StatelessWidget {
-  final Plant plant;
-  const _PlantListTile({required this.plant});
+// ← CAMBIO: widget auxiliar para Sliver con FutureBuilder
+class FutureBuilderSliver extends StatelessWidget {
+  final Future<List<Plant>> future;
+  const FutureBuilderSliver({super.key, required this.future});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => PlantDetailScreen(plant: plant)),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: WGTheme.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: plant.accentColor.withOpacity(0.25), width: 1),
-        ),
-        child: Row(
-          children: [
-            // Emoji
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: plant.accentColor.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Center(
-                child: Text(plant.imageEmoji,
-                    style: const TextStyle(fontSize: 30)),
-              ),
+    return SliverFillRemaining(
+      child: FutureBuilder<List<Plant>>(
+        future: future,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(
+                child: CircularProgressIndicator(color: WGTheme.accent));
+          }
+          final plants = snapshot.data!;
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            itemCount: plants.length,
+            itemBuilder: (ctx, i) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _PlantListTile(plant: plants[i]),
             ),
-            const SizedBox(width: 14),
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        plant.name,
-                        style: TextStyle(
-                          color: WGTheme.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: plant.accentColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          plant.category,
-                          style: TextStyle(
-                              color: plant.accentColor, fontSize: 10),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    plant.scientificName,
-                    style: TextStyle(
-                      color: WGTheme.textMuted,
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    plant.description,
-                    style: TextStyle(
-                      color: WGTheme.textSecondary,
-                      fontSize: 12,
-                      height: 1.4,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_outlined,
-                          size: 12, color: WGTheme.textMuted),
-                      const SizedBox(width: 3),
-                      Text(
-                        plant.region,
-                        style: TextStyle(
-                            color: WGTheme.textMuted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.chevron_right_rounded,
-                color: WGTheme.textMuted, size: 20),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -1315,6 +997,7 @@ class _PlantListTile extends StatelessWidget {
 
 // ══════════════════════════════════════════════
 //  SEARCH SCREEN
+// ← CAMBIO: búsqueda consulta la DB con plantRepo.search()
 // ══════════════════════════════════════════════
 
 class SearchScreen extends StatefulWidget {
@@ -1326,26 +1009,20 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
-  List<Plant> _results = [];
+  // ← CAMBIO: resultados son Future desde DB
+  Future<List<Plant>>? _resultsFuture;
   bool _hasSearched = false;
 
+  // ← CAMBIO: llama a plantRepo.search() en lugar de filtrar lista
   void _search(String query) {
     setState(() {
-      _hasSearched = true;
       if (query.trim().isEmpty) {
-        _results = [];
         _hasSearched = false;
+        _resultsFuture = null;
         return;
       }
-      final q = query.toLowerCase();
-      _results = allPlants.where((p) {
-        return p.name.toLowerCase().contains(q) ||
-            p.scientificName.toLowerCase().contains(q) ||
-            p.region.toLowerCase().contains(q) ||
-            p.category.toLowerCase().contains(q) ||
-            p.uses.any((u) => u.toLowerCase().contains(q)) ||
-            p.properties.any((pr) => pr.toLowerCase().contains(q));
-      }).toList();
+      _hasSearched = true;
+      _resultsFuture = plantRepo.search(query);
     });
   }
 
@@ -1355,43 +1032,33 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Buscar Plantas',
-                  style: TextStyle(
-                    color: WGTheme.textPrimary,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                Text(
-                  'Por nombre, uso, propiedad o región',
-                  style: TextStyle(
-                      color: WGTheme.textMuted, fontSize: 13),
-                ),
+                Text('Buscar Plantas',
+                    style: TextStyle(
+                        color: WGTheme.textPrimary,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900)),
+                Text('Por nombre, uso, propiedad o región',
+                    style:
+                        TextStyle(color: WGTheme.textMuted, fontSize: 13)),
               ],
             ),
           ),
-          // Search bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
               decoration: BoxDecoration(
                 color: WGTheme.surfaceLight,
                 borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: WGTheme.accent.withOpacity(0.3)),
+                border: Border.all(color: WGTheme.accent.withOpacity(0.3)),
                 boxShadow: [
                   BoxShadow(
-                    color: WGTheme.accent.withOpacity(0.08),
-                    blurRadius: 12,
-                    spreadRadius: 0,
-                  ),
+                      color: WGTheme.accent.withOpacity(0.08),
+                      blurRadius: 12)
                 ],
               ),
               child: TextField(
@@ -1400,8 +1067,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: TextStyle(color: WGTheme.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Ej: manzanilla, digestiva, Amazonía...',
-                  hintStyle: TextStyle(
-                      color: WGTheme.textMuted, fontSize: 14),
+                  hintStyle:
+                      TextStyle(color: WGTheme.textMuted, fontSize: 14),
                   prefixIcon:
                       Icon(Icons.search_rounded, color: WGTheme.accent),
                   suffixIcon: _controller.text.isNotEmpty
@@ -1422,117 +1089,221 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // Results
           Expanded(
+            // ← CAMBIO: FutureBuilder para mostrar resultados de DB
             child: _hasSearched
-                ? _results.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text('🔍',
-                                style: TextStyle(fontSize: 48)),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Sin resultados',
-                              style: TextStyle(
-                                  color: WGTheme.textPrimary,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              'Intenta con otro término',
-                              style: TextStyle(
-                                  color: WGTheme.textMuted,
-                                  fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                        itemCount: _results.length,
+                ? FutureBuilder<List<Plant>>(
+                    future: _resultsFuture,
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) {
+                        return const Center(
+                            child: CircularProgressIndicator(
+                                color: WGTheme.accent));
+                      }
+                      final results = snapshot.data!;
+                      if (results.isEmpty) {
+                        return Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('🔍', style: TextStyle(fontSize: 48)),
+                              const SizedBox(height: 12),
+                              Text('Sin resultados',
+                                  style: TextStyle(
+                                      color: WGTheme.textPrimary,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold)),
+                              Text('Intenta con otro término',
+                                  style: TextStyle(
+                                      color: WGTheme.textMuted,
+                                      fontSize: 13)),
+                            ],
+                          ),
+                        );
+                      }
+                      return ListView.builder(
+                        padding:
+                            const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                        itemCount: results.length,
                         itemBuilder: (_, i) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _PlantListTile(plant: _results[i]),
+                          child: _PlantListTile(plant: results[i]),
                         ),
-                      )
-                : ListView(
-                    padding:
-                        const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                    children: [
-                      Text(
-                        'Búsquedas sugeridas',
-                        style: TextStyle(
-                          color: WGTheme.textSecondary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          'Digestiva',
-                          'Amazónica',
-                          'Insomnio',
-                          'Antiinflamatoria',
-                          'Andina',
-                          'Cicatrizante',
-                          'Ansiedad',
-                          'Parásitos',
-                        ].map((tag) => GestureDetector(
-                              onTap: () {
-                                _controller.text = tag;
-                                _search(tag);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: WGTheme.surfaceLight,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color:
-                                        WGTheme.accent.withOpacity(0.25),
-                                  ),
-                                ),
-                                child: Text(
-                                  tag,
-                                  style: TextStyle(
-                                    color: WGTheme.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            )).toList(),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Todas las plantas',
-                        style: TextStyle(
-                          color: WGTheme.textSecondary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ...allPlants.map((p) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _PlantListTile(plant: p),
-                          )),
-                    ],
-                  ),
+                      );
+                    },
+                  )
+                : _buildSuggestions(),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSuggestions() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+      children: [
+        Text('Búsquedas sugeridas',
+            style: TextStyle(
+                color: WGTheme.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            'Digestiva', 'Amazónica', 'Insomnio', 'Antiinflamatoria',
+            'Andina', 'Cicatrizante', 'Ansiedad', 'Parásitos',
+          ].map((tag) => GestureDetector(
+                onTap: () {
+                  _controller.text = tag;
+                  _search(tag);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: WGTheme.surfaceLight,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                        color: WGTheme.accent.withOpacity(0.25)),
+                  ),
+                  child: Text(tag,
+                      style: TextStyle(
+                          color: WGTheme.textSecondary, fontSize: 13)),
+                ),
+              )).toList(),
+        ),
+        const SizedBox(height: 24),
+        Text('Todas las plantas',
+            style: TextStyle(
+                color: WGTheme.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        // ← CAMBIO: carga todas desde DB
+        FutureBuilder<List<Plant>>(
+          future: plantRepo.getAll(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return const SizedBox();
+            return Column(
+              children: snapshot.data!
+                  .map((p) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _PlantListTile(plant: p),
+                      ))
+                  .toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+// ══════════════════════════════════════════════
+//  PLANT LIST TILE
+// ← CAMBIO: usa Color(plant.accentColorValue) en lugar de plant.accentColor
+// ══════════════════════════════════════════════
+
+class _PlantListTile extends StatelessWidget {
+  final Plant plant;
+  const _PlantListTile({required this.plant});
+
+  @override
+  Widget build(BuildContext context) {
+    // ← CAMBIO: reconstruir Color desde el int guardado en SQLite
+    final color = Color(plant.accentColorValue);
+
+    return GestureDetector(
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => PlantDetailScreen(plant: plant))),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: WGTheme.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.25), width: 1),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                  child:
+                      Text(plant.imageEmoji, style: TextStyle(fontSize: 30))),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(plant.name,
+                          style: TextStyle(
+                              color: WGTheme.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(plant.category,
+                            style: TextStyle(color: color, fontSize: 10)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(plant.scientificName,
+                      style: TextStyle(
+                          color: WGTheme.textMuted,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic)),
+                  const SizedBox(height: 6),
+                  Text(plant.description,
+                      style: TextStyle(
+                          color: WGTheme.textSecondary,
+                          fontSize: 12,
+                          height: 1.4),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(Icons.location_on_outlined,
+                          size: 12, color: WGTheme.textMuted),
+                      const SizedBox(width: 3),
+                      Text(plant.region,
+                          style: TextStyle(
+                              color: WGTheme.textMuted, fontSize: 11)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded,
+                color: WGTheme.textMuted, size: 20),
+          ],
+        ),
       ),
     );
   }
 }
 
 // ══════════════════════════════════════════════
-//  FAVORITES SCREEN (placeholder with state)
+//  FAVORITES SCREEN (sin cambios estructurales)
 // ══════════════════════════════════════════════
 
 class FavoritesScreen extends StatelessWidget {
@@ -1546,19 +1317,14 @@ class FavoritesScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Favoritos',
-              style: TextStyle(
-                color: WGTheme.textPrimary,
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+            Text('Favoritos',
+                style: TextStyle(
+                    color: WGTheme.textPrimary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(
-              'Tus plantas guardadas',
-              style: TextStyle(color: WGTheme.textMuted, fontSize: 13),
-            ),
+            Text('Tus plantas guardadas',
+                style: TextStyle(color: WGTheme.textMuted, fontSize: 13)),
             const Expanded(
               child: Center(
                 child: Column(
@@ -1566,20 +1332,16 @@ class FavoritesScreen extends StatelessWidget {
                   children: [
                     Text('🌱', style: TextStyle(fontSize: 64)),
                     SizedBox(height: 16),
-                    Text(
-                      'Aún no tienes favoritos',
-                      style: TextStyle(
-                        color: Color(0xFFE8F5E9),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    Text('Aún no tienes favoritos',
+                        style: TextStyle(
+                            color: Color(0xFFE8F5E9),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold)),
                     SizedBox(height: 8),
-                    Text(
-                      'Toca el corazón en el detalle\nde una planta para guardarla',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF6BAF8C), fontSize: 14),
-                    ),
+                    Text('Toca el corazón en el detalle\nde una planta para guardarla',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Color(0xFF6BAF8C), fontSize: 14)),
                   ],
                 ),
               ),
@@ -1593,6 +1355,7 @@ class FavoritesScreen extends StatelessWidget {
 
 // ══════════════════════════════════════════════
 //  ABOUT SCREEN
+// ← CAMBIO: stats se cargan desde DB
 // ══════════════════════════════════════════════
 
 class AboutScreen extends StatelessWidget {
@@ -1616,96 +1379,94 @@ class AboutScreen extends StatelessWidget {
                 border: Border.all(color: WGTheme.accent, width: 2),
                 boxShadow: [
                   BoxShadow(
-                    color: WGTheme.accent.withOpacity(0.3),
-                    blurRadius: 30,
-                    spreadRadius: 5,
-                  ),
+                      color: WGTheme.accent.withOpacity(0.3),
+                      blurRadius: 30,
+                      spreadRadius: 5)
                 ],
               ),
               child: const Center(
-                child: Text('🌿', style: TextStyle(fontSize: 44)),
-              ),
+                  child: Text('🌿', style: TextStyle(fontSize: 44))),
             ),
             const SizedBox(height: 20),
-            Text(
-              'WikiGreen',
-              style: TextStyle(
-                color: WGTheme.textPrimary,
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
-              ),
-            ),
-            Text(
-              'WG · Versión 1.0',
-              style: TextStyle(color: WGTheme.accent, fontSize: 14),
-            ),
+            Text('WikiGreen',
+                style: TextStyle(
+                    color: WGTheme.textPrimary,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2)),
+            Text('WG · Versión 1.0',
+                style: TextStyle(color: WGTheme.accent, fontSize: 14)),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: WGTheme.surfaceLight,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: WGTheme.accent.withOpacity(0.2)),
+                border:
+                    Border.all(color: WGTheme.accent.withOpacity(0.2)),
               ),
               child: Text(
                 'WikiGreen es una enciclopedia digital de plantas medicinales y regionales de América Latina. '
                 'Nuestro objetivo es preservar y difundir el conocimiento ancestral sobre el uso terapéutico de las plantas, '
                 'conectando la sabiduría de los pueblos originarios con el mundo moderno.',
                 style: TextStyle(
-                  color: WGTheme.textSecondary,
-                  fontSize: 14,
-                  height: 1.7,
-                ),
+                    color: WGTheme.textSecondary, fontSize: 14, height: 1.7),
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 20),
-            ...[
-              ['🌿', 'Plantas Registradas', '${allPlants.length} especies'],
-              ['🌎', 'Cobertura', 'América Latina y Andina'],
-              ['📚', 'Fuentes', 'Medicina tradicional + científica'],
-              ['⚠️', 'Aviso', 'Consultar médico antes de usar'],
-            ].map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: WGTheme.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(item[0],
-                          style: const TextStyle(fontSize: 22)),
-                      const SizedBox(width: 14),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item[1],
-                              style: TextStyle(
-                                  color: WGTheme.textMuted,
-                                  fontSize: 11)),
-                          Text(item[2],
-                              style: TextStyle(
-                                  color: WGTheme.textPrimary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            // ← CAMBIO: contador de plantas desde DB
+            FutureBuilder<List<Plant>>(
+              future: plantRepo.getAll(),
+              builder: (context, snapshot) {
+                final count = snapshot.data?.length ?? 0;
+                final items = [
+                  ['🌿', 'Plantas Registradas', '$count especies'],
+                  ['🌎', 'Cobertura', 'América Latina y Andina'],
+                  ['📚', 'Fuentes', 'Medicina tradicional + científica'],
+                  ['⚠️', 'Aviso', 'Consultar médico antes de usar'],
+                ];
+                return Column(
+                  children: items
+                      .map((item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: WGTheme.surfaceLight,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(item[0],
+                                      style: const TextStyle(fontSize: 22)),
+                                  const SizedBox(width: 14),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(item[1],
+                                          style: TextStyle(
+                                              color: WGTheme.textMuted,
+                                              fontSize: 11)),
+                                      Text(item[2],
+                                          style: TextStyle(
+                                              color: WGTheme.textPrimary,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600)),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ))
+                      .toList(),
+                );
+              },
             ),
             const SizedBox(height: 32),
-            Text(
-              '© 2025 WikiGreen · Todos los derechos reservados',
-              style:
-                  TextStyle(color: WGTheme.textMuted, fontSize: 12),
-            ),
+            Text('© 2025 WikiGreen · Todos los derechos reservados',
+                style: TextStyle(color: WGTheme.textMuted, fontSize: 12)),
             const SizedBox(height: 40),
           ],
         ),
@@ -1716,6 +1477,7 @@ class AboutScreen extends StatelessWidget {
 
 // ══════════════════════════════════════════════
 //  PLANT DETAIL SCREEN
+// ← CAMBIO: usa usesList y propertiesList del modelo
 // ══════════════════════════════════════════════
 
 class PlantDetailScreen extends StatefulWidget {
@@ -1732,11 +1494,13 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final plant = widget.plant;
+    // ← CAMBIO: reconstruir Color desde int de la DB
+    final color = Color(plant.accentColorValue);
+
     return Scaffold(
       backgroundColor: WGTheme.background,
       body: CustomScrollView(
         slivers: [
-          // Hero header
           SliverAppBar(
             expandedHeight: 280,
             pinned: true,
@@ -1745,9 +1509,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.black38,
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                    color: Colors.black38,
+                    borderRadius: BorderRadius.circular(10)),
                 child: const Icon(Icons.arrow_back_ios_new_rounded,
                     size: 18, color: Colors.white),
               ),
@@ -1758,9 +1521,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                 icon: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black38,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                      color: Colors.black38,
+                      borderRadius: BorderRadius.circular(10)),
                   child: Icon(
                     _isFavorite
                         ? Icons.favorite_rounded
@@ -1779,25 +1541,19 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      plant.accentColor.withOpacity(0.6),
-                      WGTheme.primary,
-                    ],
+                    colors: [color.withOpacity(0.6), WGTheme.primary],
                   ),
                 ),
                 child: Stack(
                   children: [
-                    // Large background emoji
                     Positioned(
                       right: -20,
                       top: 20,
                       child: Opacity(
-                        opacity: 0.2,
-                        child: Text(plant.imageEmoji,
-                            style: const TextStyle(fontSize: 200)),
-                      ),
+                          opacity: 0.2,
+                          child: Text(plant.imageEmoji,
+                              style: const TextStyle(fontSize: 200))),
                     ),
-                    // Info overlay
                     Positioned(
                       bottom: 0,
                       left: 0,
@@ -1810,7 +1566,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              WGTheme.background.withOpacity(0.9),
+                              WGTheme.background.withOpacity(0.9)
                             ],
                           ),
                         ),
@@ -1821,34 +1577,25 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: plant.accentColor.withOpacity(0.25),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                plant.category,
-                                style: TextStyle(
-                                    color: plant.accentColor,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold),
-                              ),
+                                  color: color.withOpacity(0.25),
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Text(plant.category,
+                                  style: TextStyle(
+                                      color: color,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold)),
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              plant.name,
-                              style: TextStyle(
-                                color: WGTheme.textPrimary,
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            Text(
-                              plant.scientificName,
-                              style: TextStyle(
-                                color: WGTheme.textSecondary,
-                                fontSize: 14,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
+                            Text(plant.name,
+                                style: TextStyle(
+                                    color: WGTheme.textPrimary,
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w900)),
+                            Text(plant.scientificName,
+                                style: TextStyle(
+                                    color: WGTheme.textSecondary,
+                                    fontSize: 14,
+                                    fontStyle: FontStyle.italic)),
                           ],
                         ),
                       ),
@@ -1858,79 +1605,59 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               ),
             ),
           ),
-
-          // Body content
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // Region chip
                 Row(
                   children: [
-                    Icon(Icons.location_on_rounded,
-                        color: plant.accentColor, size: 16),
+                    Icon(Icons.location_on_rounded, color: color, size: 16),
                     const SizedBox(width: 4),
-                    Text(
-                      plant.region,
-                      style: TextStyle(
-                          color: plant.accentColor, fontSize: 13),
-                    ),
+                    Text(plant.region,
+                        style: TextStyle(color: color, fontSize: 13)),
                   ],
                 ),
                 const SizedBox(height: 16),
-
-                // Description
                 _DetailSection(
                   title: '📖 Descripción',
-                  child: Text(
-                    plant.description,
-                    style: TextStyle(
-                      color: WGTheme.textSecondary,
-                      fontSize: 14,
-                      height: 1.7,
-                    ),
-                  ),
+                  child: Text(plant.description,
+                      style: TextStyle(
+                          color: WGTheme.textSecondary,
+                          fontSize: 14,
+                          height: 1.7)),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Uses
                 _DetailSection(
                   title: '💊 Usos Medicinales',
+                  // ← CAMBIO: usar usesList (getter que convierte "a|b|c" a lista)
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: plant.uses
+                    children: plant.usesList
                         .map((u) => Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
-                                color: plant.accentColor.withOpacity(0.15),
+                                color: color.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color:
-                                        plant.accentColor.withOpacity(0.3)),
+                                    color: color.withOpacity(0.3)),
                               ),
-                              child: Text(
-                                u,
-                                style: TextStyle(
-                                    color: plant.accentColor,
-                                    fontSize: 13),
-                              ),
+                              child: Text(u,
+                                  style: TextStyle(
+                                      color: color, fontSize: 13)),
                             ))
                         .toList(),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Properties
                 _DetailSection(
                   title: '⚗️ Propiedades',
+                  // ← CAMBIO: usar propertiesList (getter que convierte "a|b|c" a lista)
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: plant.properties
+                    children: plant.propertiesList
                         .map((pr) => Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 6),
@@ -1938,36 +1665,30 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                 color: WGTheme.surfaceLight,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color: WGTheme.accent.withOpacity(0.25)),
+                                    color:
+                                        WGTheme.accent.withOpacity(0.25)),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: WGTheme.accent,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                          color: WGTheme.accent,
+                                          shape: BoxShape.circle)),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    pr,
-                                    style: TextStyle(
-                                        color: WGTheme.textSecondary,
-                                        fontSize: 13),
-                                  ),
+                                  Text(pr,
+                                      style: TextStyle(
+                                          color: WGTheme.textSecondary,
+                                          fontSize: 13)),
                                 ],
                               ),
                             ))
                         .toList(),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Preparation
                 _DetailSection(
                   title: '🫖 Preparación',
                   child: Container(
@@ -1978,20 +1699,14 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                       border: Border.all(
                           color: WGTheme.accent.withOpacity(0.2)),
                     ),
-                    child: Text(
-                      plant.preparation,
-                      style: TextStyle(
-                        color: WGTheme.textSecondary,
-                        fontSize: 14,
-                        height: 1.6,
-                      ),
-                    ),
+                    child: Text(plant.preparation,
+                        style: TextStyle(
+                            color: WGTheme.textSecondary,
+                            fontSize: 14,
+                            height: 1.6)),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
-                // Caution
                 _DetailSection(
                   title: '⚠️ Precauciones',
                   child: Container(
@@ -2005,18 +1720,14 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('⚠️',
-                            style: TextStyle(fontSize: 16)),
+                        const Text('⚠️', style: TextStyle(fontSize: 16)),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            plant.caution,
-                            style: const TextStyle(
-                              color: Color(0xFFFFCC80),
-                              fontSize: 13,
-                              height: 1.5,
-                            ),
-                          ),
+                          child: Text(plant.caution,
+                              style: const TextStyle(
+                                  color: Color(0xFFFFCC80),
+                                  fontSize: 13,
+                                  height: 1.5)),
                         ),
                       ],
                     ),
@@ -2041,14 +1752,11 @@ class _DetailSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            color: WGTheme.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text(title,
+            style: TextStyle(
+                color: WGTheme.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         child,
       ],

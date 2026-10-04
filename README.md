@@ -18,6 +18,7 @@ Consulta qué planta sirve para qué, cómo se prepara y qué precauciones tiene
 > Guárdalas en `docs/screenshots/` y enlázalas así:
 >
 > ![Inicio](docs/screenshots/inicio.png)
+> ![Splash](docs/screenshots/splash.png)
 
 ---
 

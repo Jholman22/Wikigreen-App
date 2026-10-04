@@ -17,7 +17,7 @@ Consulta qué planta sirve para qué, cómo se prepara y qué precauciones tiene
 > _Agrega aquí 3 o 4 capturas de la app (splash, inicio, detalle de planta, búsqueda)._
 > Guárdalas en `docs/screenshots/` y enlázalas así:
 >
-> `![Inicio](docs/screenshots/inicio.png)`
+> ![Inicio](docs/screenshots/inicio.png)
 
 ---
 

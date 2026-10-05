@@ -152,8 +152,8 @@ La información de las plantas proviene de saberes de la medicina tradicional la
 
 ## 👤 Autor
 
-Proyecto desarrollado por **<tu nombre>**.
-📧 <tu correo> · 🔗 <tu GitHub o LinkedIn>
+Proyecto desarrollado por **INGENIERO JHOLMAN MEZA**.
+📧 jmezap@unal.edu.co 
 
 ---
 
